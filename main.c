@@ -6649,7 +6649,15 @@ bool randomize_warps(Editor *editor, DS2FGR *fgr) {
 	return true;
 }
 
-bool delete_flat_directory(const char *dir) {
+void my_rmdir(const char *path) {
+	int ret = rmdir(path);
+	if (ret != 0) {
+		printf("ERROR: rmdir failed with code %d.\n", ret);
+	}
+}
+
+// deletes all the contents of the directory recursively
+bool clear_dir_recursively(const char *dir) {
 #ifdef _WIN32
     char search[MAX_PATH];
     WIN32_FIND_DATA fd;
@@ -6664,14 +6672,17 @@ bool delete_flat_directory(const char *dir) {
         if (strcmp(fd.cFileName, ".") == 0 || strcmp(fd.cFileName, "..") == 0) {
             continue;
         }
-        // If it is a directory, report the error and return false
+        // If it is a directory, rebuild full path and delete it recursively
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-            printf("Error: Expected only files, but found a directory: %s\n", fd.cFileName);
-            FindClose(hFind);
-            return false; 
+			// Build the full path to the child dir
+			char child_dir_path[MAX_PATH] = {0};
+			snprintf(child_dir_path, MAX_PATH, "%s\\%s", dir, fd.cFileName);
+			if (!clear_dir_recursively(child_dir_path)) return false;
+			my_rmdir(child_dir_path);
+			continue;
         }
         // Build the full path to the file
-        char path[MAX_PATH];
+        char path[MAX_PATH] = {0};
         snprintf(path, MAX_PATH, "%s\\%s", dir, fd.cFileName);
         // Strip read-only attributes just in case, so DeleteFile doesn't silently fail
         SetFileAttributes(path, FILE_ATTRIBUTE_NORMAL);
@@ -6929,11 +6940,11 @@ int start_randomization(bool load_item_rando, int seed) {
 	if (!mkdir_if_not_exists(OUT_FOLDER_PATH)) return 1;
 #endif
 
-	delete_flat_directory(OUT_FOLDER_PATH"sound");
-	delete_flat_directory(OUT_FOLDER_PATH"sfx");
-	delete_flat_directory(OUT_FOLDER_PATH"Param");
-	delete_flat_directory(OUT_FOLDER_PATH"ezstate");
-	delete_flat_directory(OUT_FOLDER_PATH"menu");
+	clear_dir_recursively(OUT_FOLDER_PATH"sound");
+	clear_dir_recursively(OUT_FOLDER_PATH"sfx");
+	clear_dir_recursively(OUT_FOLDER_PATH"Param");
+	clear_dir_recursively(OUT_FOLDER_PATH"ezstate");
+	clear_dir_recursively(OUT_FOLDER_PATH"menu");
 
 	if (load_item_rando) {
 		if (!copy_directory_recursively(ier_data_path"ezstate", ier_files_path"ezstate")) return 1;
