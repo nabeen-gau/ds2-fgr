@@ -3650,7 +3650,18 @@ bool add_pirate_ship_msg_to_game_files(const char *input_path, const char *outpu
 
 	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu")) return false;
 	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/chinese")) return false;
 	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/english")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/french")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/germany")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/italian")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/korean")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/neutralspanish")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/polish")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/portuguese")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/russian")) return false;
+	if (!mkdir_if_not_exists(OUT_FOLDER_PATH"menu/text/spanish")) return false;
+
 
 	if (!write_entire_file(output_path, wsb.items, wsb.count)) return 1;
 
@@ -4826,7 +4837,7 @@ ESD_Data* editor_get_esd_data(Editor *editor) {
 	return &editor->esd_sbs.items[editor->esd_sbs.count-1];
 }
 
-#define MAP_EVENT_TEXT_LOCATION "menu/text/english/mapevent.fmg"
+#define MAP_EVENT_TEXT_LOCATION(lang) "menu/text/" lang "/mapevent.fmg"
 
 int bell_ring_param_id = -1;
 int unfreeze_param_id = -1;
@@ -5204,7 +5215,17 @@ bool generate_map_objects(Editor *editor, bool load_item_rando) {
 	fprintf(stderr, "\n");
 	ht_free(&completed_ids);
 
-	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION, OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION, &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("chinese"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("chinese"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("english"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("english"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("french"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("french"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("germany"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("germany"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("italian"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("italian"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("korean"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("korean"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("neutralspanish"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("neutralspanish"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("polish"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("polish"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("portuguese"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("portuguese"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("russian"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("russian"), &ship_arrival_msg_id)) return 1;
+	if (!add_pirate_ship_msg_to_game_files(fgr_data_path MAP_EVENT_TEXT_LOCATION("spanish"), OUT_FOLDER_PATH MAP_EVENT_TEXT_LOCATION("spanish"), &ship_arrival_msg_id)) return 1;
 
 	return true;
 }
@@ -6912,12 +6933,14 @@ int start_randomization(bool load_item_rando, int seed) {
 	delete_flat_directory(OUT_FOLDER_PATH"sfx");
 	delete_flat_directory(OUT_FOLDER_PATH"Param");
 	delete_flat_directory(OUT_FOLDER_PATH"ezstate");
+	delete_flat_directory(OUT_FOLDER_PATH"menu");
 
 	if (load_item_rando) {
 		if (!copy_directory_recursively(ier_data_path"ezstate", ier_files_path"ezstate")) return 1;
 		if (!copy_directory_recursively(ier_data_path"Param", ier_files_path"Param")) return 1;
 		if (!copy_directory_recursively(ier_data_path"sfx", ier_files_path"sfx")) return 1;
 		if (!copy_directory_recursively(ier_data_path"sound", ier_files_path"sound")) return 1;
+		if (!copy_directory_recursively(ier_data_path"menu", ier_files_path"menu")) return 1;
 		if (!copy_file(ier_data_path enc_reg_file_name, OUT_FOLDER_PATH enc_reg_file_name)) return 1;
 		if (!disable_fog_gate_ier()) return 1;
 	} else {
