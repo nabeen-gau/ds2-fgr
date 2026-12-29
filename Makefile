@@ -56,7 +56,8 @@ release: ui.c $(MAIN_OBJ) $(MINIZ_OBJ) $(ICON_RES)
 
 zip: release
 	if exist ".\bin\$(OUT_NAME).zip" del ".\bin\$(OUT_NAME).zip"
-	cd bin && zip -r $(OUT_NAME).zip $(ZIPPED_FILES)
+	cd bin && 7z a -tzip $(OUT_NAME).zip $(ZIPPED_FILES)
+
 
 cli: cli.c $(DBG_OBJ) $(MINIZ_OBJ)
 	$(CC) $(CFLAGS) -o $(OUT_NAME) cli.c $(DBG_OBJ) $(MINIZ_OBJ)
