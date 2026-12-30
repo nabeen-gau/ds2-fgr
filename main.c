@@ -1,7 +1,9 @@
+#include <errhandlingapi.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <winerror.h>
 
 // #define LOG_GENERATED_FILES
 
@@ -6664,7 +6666,11 @@ bool clear_dir_recursively(const char *dir) {
     snprintf(search, MAX_PATH, "%s\\*", dir);
     HANDLE hFind = FindFirstFile(search, &fd);
     if (hFind == INVALID_HANDLE_VALUE) {
-		fprintf(stderr, "[WARNING]: Could not remove %s: %s\n", dir, nob_win32_error_message(GetLastError()));
+		unsigned long error = GetLastError();
+		// supress the warning if the folder does not exist
+		if (error != ERROR_PATH_NOT_FOUND) {
+			fprintf(stderr, "[WARNING]: Could not remove %s: %s\n", dir, nob_win32_error_message(error));
+		}
         return false; // Folder doesn't exist or access denied
     }
     do {
