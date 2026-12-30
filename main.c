@@ -6036,9 +6036,6 @@ void update_inventory_from_visited_places(DS2FGR *fgr) {
 	if ((ht_find(&fgr->obtained_items.hm, ItemFlashSweat))
 			&& (ht_find(&fgr->obtained_items.hm, ItemPyromancyFlame) || ht_find(&fgr->obtained_items.hm, ItemDarkPyromancyFlame))
 	   ) x2_append(&fgr->inventory.keys, Conn_FireDefense);
-	// dlc3eye is obtained when you interact with the shrine
-	if (ht_find(&fgr->visited.hm, EleumLoyceAfterGettingEyeToSeeGhostsFront) != NULL
-	   ) x2_append(&fgr->inventory.keys, Conn_DLC3Eye);
 	// bow/crossbow
 	inventory_update_bowcrossbow(fgr);
 }
@@ -6074,10 +6071,8 @@ ConnectionType get_connection_type_from_item_id(int item_id) {
 	} else if (item_id == ItemEternalSanctumKey) {
 		return Conn_ShulvaSanctumKey;
 	} else if (item_id == ItemEyeofthePriestess) {
-		// the way the item randomizer works is it does not require you to obtain the item to see ghosts 
-		// you have to interact with the shrine to see them
-		// NOTE: this logic has been moved to `update_inventory_from_visited_places()`
-		return Conn_None;
+		// dlc3eye is not obtained when you interact with the shrine it is obtained after getting the item
+		return Conn_DLC3Eye;
 	} else if (item_id == ItemGarrisonWardKey) {
 		return Conn_FrigidOutskirtsKey;
 	} else if (item_id == ItemIronKey) {
