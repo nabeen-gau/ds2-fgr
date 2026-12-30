@@ -13,3 +13,7 @@ Fixed issue: chariot boss entry gate cannot interact
 v.2.0.4
 Fixed missing logic for handling not activated ship in No-Man's Wharf
 Fixed swapped fog gate object names in Things Betwixt
+
+v.2.1.0
+Fixed Eye of the priestess logic error
+Simplified installation process
