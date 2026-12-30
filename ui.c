@@ -29,7 +29,20 @@ DWORD WINAPI RandomizeTask(LPVOID lpParam) {
     GetWindowText(hSeedEdit, seedStr, sizeof(seedStr));
     int seed = atoi(seedStr);
 	BOOL load_item_rando = (SendMessage(hItemCheck, BM_GETCHECK, 0, 0) == BST_CHECKED);
+	BOOL ok;
+	ok = WritePrivateProfileString("files", "useModOverrideDirectory", "1", "..\\modengine.ini");
+	if (!ok) {
+		printf("ERROR: Failed to set 'useModOverrideDirectory' with code = %lu\n", (unsigned long)GetLastError());
+	}
+	ok = WritePrivateProfileString("files", "modOverrideDirectory", "\"/mod\"", "..\\modengine.ini");
+	if (!ok) {
+		printf("ERROR: Failed to set 'modOverrideDirectory' with code = %lu\n", (unsigned long)GetLastError());
+	}
 	if (load_item_rando) {
+		ok = WritePrivateProfileString("misc", "chainDInput8DLLPath", "\"/ds2s_memfix.dll\"", "..\\modengine.ini");
+		if (!ok) {
+			printf("ERROR: Failed to set 'chainDInput8DLLPath' with code = %lu\n", (unsigned long)GetLastError());
+		}
 		DWORD fileAttr = GetFileAttributes("..\\randomizer\\DS2SRandomizer.exe");
         
         if (fileAttr == INVALID_FILE_ATTRIBUTES) {
@@ -43,6 +56,11 @@ DWORD WINAPI RandomizeTask(LPVOID lpParam) {
             EnableWindow(hBeginBtn, TRUE);
             return 1; // Exit thread early
         }
+	} else {
+		ok = WritePrivateProfileString("misc", "chainDInput8DLLPath", NULL, "..\\modengine.ini");
+		if (!ok) {
+			printf("ERROR: Failed to set 'chainDInput8DLLPath' with code = %lu\n", (unsigned long)GetLastError());
+		}
 	}
 	if (start_randomization(load_item_rando, seed) == 0) {
 		SetWindowText(hStatusLabel, "Status: Randomization Complete!");
