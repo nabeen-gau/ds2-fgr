@@ -39,7 +39,9 @@ DWORD WINAPI RandomizeTask(LPVOID lpParam) {
 		printf("ERROR: Failed to set 'modOverrideDirectory' with code = %lu\n", (unsigned long)GetLastError());
 	}
 	if (load_item_rando) {
-		ok = WritePrivateProfileString("misc", "chainDInput8DLLPath", "\"/ds2s_memfix.dll\"", "..\\modengine.ini");
+		char dll_path[128] = {0};
+		GetPrivateProfileString("Config", "chainDInput8DLLPath", "\"/ds2s_memfix.dll\"", dll_path, sizeof(dll_path), ".\\settings.ini");
+		ok = WritePrivateProfileString("misc", "chainDInput8DLLPath", dll_path, "..\\modengine.ini");
 		if (!ok) {
 			printf("ERROR: Failed to set 'chainDInput8DLLPath' with code = %lu\n", (unsigned long)GetLastError());
 		}

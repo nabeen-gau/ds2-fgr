@@ -12,7 +12,7 @@ OUT_EXE := $(OUT_NAME).exe
 ICON_RES := resource.res
 MAIN_DEPS := main.c item_info.c esd.c foggates.c common.c other/miniz.h nob.h ht.h $(ICON_RES)
 
-ZIPPED_FILES := mod/$(OUT_EXE) mod/data/enc_regulation.bnd.dcx mod/data/map/ mod/data/menu/ mod/data/Param/ mod/data/ezstate/ dinput8.dll modengine.ini
+ZIPPED_FILES := mod/$(OUT_EXE) mod/data/enc_regulation.bnd.dcx mod/data/map/ mod/data/menu/ mod/data/Param/ mod/data/ezstate/ dinput8.dll modengine.ini mod/settings.ini
 MINIZ_OBJ := miniz.o
 MINIZ_OBJ_REL := miniz-rel.o
 
@@ -47,12 +47,16 @@ $(MAIN_OBJ): $(MAIN_DEPS)
 ui: ui.c $(DBG_OBJ) $(MINIZ_OBJ)
 	$(CC) ui.c $(DBG_OBJ) $(MINIZ_OBJ) $(ICON_RES) -o $(OUT_NAME) -ldwmapi -lgdi32 -luxtheme
 
-release: ui.c $(MAIN_OBJ) $(MINIZ_OBJ) $(ICON_RES)
+generate_settings: generate_settings.c
+	$(CC) $(WFLAGS) generate_settings.c -o generate_settings
+
+release: ui.c $(MAIN_OBJ) $(MINIZ_OBJ) $(ICON_RES) generate_settings
 	if not exist ".\bin" mkdir ".\bin"
 	if exist ".\bin\mod" rmdir /s /q ".\bin\mod"
 	mkdir ".\bin\mod"
 	$(CC) -O3 ui.c $(MAIN_OBJ) $(MINIZ_OBJ) $(ICON_RES) -o ".\bin\mod\$(OUT_NAME)" -ldwmapi -lgdi32 -luxtheme
 	xcopy /s /q /i /y "data" ".\bin\mod\data"
+	generate_settings
 
 zip: release
 	if exist ".\bin\$(OUT_NAME).zip" del ".\bin\$(OUT_NAME).zip"
